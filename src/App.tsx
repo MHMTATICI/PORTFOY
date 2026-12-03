@@ -2,11 +2,11 @@ import { useRef } from "react";
 import { useState, useMemo, useEffect, useGrokTheme } from "./grok-canvas-shim";
 import type { ChangeEvent, CSSProperties, ReactNode } from "./grok-canvas-shim";
 
-type Tx = { id: number; date: string; type: "AL" | "SAT" | "YATIRMA" | "CEKME" | "DUZELT" | "TEMETTU" | "BOLME"; ticker: string; qty: number; price: number; amount: number; pocket: string; opening?: boolean; note?: string };
+type Tx = { id: number; date: string; type: "AL" | "SAT" | "YATIRMA" | "CEKME" | "DUZELT" | "TEMETTU" | "BOLME"; ticker: string; qty: number; price: number; amount: number; pocket: string; opening?: boolean; note?: string; realized?: number };
 
 const C = { bg: "#070b16", card: "#0e1527", card2: "#121b31", border: "#1f2a44", text: "#e6ebf5", sub: "#8a96b0", green: "#22c55e", red: "#ef4444", amber: "#f59e0b", blue: "#3b82f6", greenBg: "#0f2a1c", amberBg: "#2a210b", redBg: "#2a1111", blueBg: "#0f1d3a" };
 
-const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Nebius", SPCX: "SpaceX", BE: "Bloom Energy", META: "Meta", CBRS: "Cerebras", RKLB: "Rocket Lab", CRDO: "Credo", CLS: "Celestica", ARKK: "ARK Innovation", VGIT: "Vanguard Orta Vade Hazine", TLT: "iShares 20+ Yıl Hazine", BSV: "Vanguard Kısa Vade Tahvil", GLD: "SPDR Gold", FTGC: "First Trust Emtia", SPMO: "S&P 500 Momentum", QQQ: "Invesco QQQ", VOO: "Vanguard S&P 500", ALAB: "Astera Labs", AMZN: "Amazon", AVGO: "Broadcom", ETON: "Eton Pharmaceuticals", MSFT: "Microsoft", QCOM: "Qualcomm", SNDK: "SanDisk", TEM: "Tempus AI", WULF: "TeraWulf", WVE: "WAVE Life Sciences", AMD: "AMD", ANT: "Anthropic", MRVL: "Marvell", SPOT: "Spotify", STAA: "Staar Surgical", SEZL: "Sezzle", NVDL: "NVDL 2x NVIDIA", GOOG: "Alphabet", HOOD: "Robinhood", INTC: "Intel", IBIT: "iShares Bitcoin" };
+const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Nebius", SPCX: "SpaceX", BE: "Bloom Energy", META: "Meta", CBRS: "Cerebras", RKLB: "Rocket Lab", CRDO: "Credo", CLS: "Celestica", ARKK: "ARK Innovation", VGIT: "Vanguard Orta Vade Hazine", TLT: "iShares 20+ Yıl Hazine", BSV: "Vanguard Kısa Vade Tahvil", GLD: "SPDR Gold", FTGC: "First Trust Emtia", SPMO: "S&P 500 Momentum", QQQ: "Invesco QQQ", VOO: "Vanguard S&P 500", ALAB: "Astera Labs", AMZN: "Amazon", AVGO: "Broadcom", ETON: "Eton Pharmaceuticals", MSFT: "Microsoft", QCOM: "Qualcomm", SNDK: "SanDisk", TEM: "Tempus AI", WULF: "TeraWulf", WVE: "WAVE Life Sciences", AMD: "AMD", ANT: "Anthropic", MRVL: "Marvell", SPOT: "Spotify", STAA: "Staar Surgical", SEZL: "Sezzle", NVDL: "NVDL 2x NVIDIA", GOOG: "Alphabet", HOOD: "Robinhood", INTC: "Intel", IBIT: "iShares Bitcoin", SOLZ: "Solana ETF" };
 
 // Platformda 28 Eki 08:32 TSİ görünen fiyat ve günlük %
 const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], CRDO: [167.43, 10.77], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NBIS: [170.47, 11.22], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], TLT: [81.63, -0.06], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], ALAB: [215.32, 0], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], SEZL: [155.925, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0] };
@@ -40,14 +40,16 @@ const RAW: [string, string, number, number][] = [
   ["2026-12-01","GOOG",1,297.1],["2026-12-01","IBIT",15,34.58],["2026-12-01","ANT",4,107.905],["2026-12-01","INTC",5,61.31],
   ["2026-12-02","SNDK",3,91.06],["2026-12-02","CRDO",2,109.57],["2026-12-02","GOOG",2,290.35],
 ];
-const SELLS: [string, string, number, number][] = [
-  ["2026-11-05","IBIT",18,43.0722],["2026-11-06","SOLZ",22,8.7582],["2026-11-09","BE",8,193.9062],
-  ["2026-11-11","CLS",3,236.7933],["2026-11-11","CBRS",11,96.7727],["2026-11-11","MU",5,770.548],["2026-11-11","NVDA",20,173.594],["2026-11-11","BE",5,213.5],
-  ["2026-11-12","ETON",5,65.146],
-  ["2026-11-13","WULF",50,12.5176],
-  ["2026-11-18","NVDL",50,15.4386],
-  ["2026-11-23","AMD",2,455.395],["2026-11-23","CBRS",6,96.8167],["2026-11-23","MU",2,703.775],["2026-11-23","BE",5,167.826],
-  ["2026-12-01","MSFT",1,479.39],
+// date, ticker, qty, booked sale price (proceeds ÷ qty), ENBD realized P/L against average cost.
+// The 20 Nov SNDK 1→8 split is a corporate action in SPLITS, not a sale, and has no realized P/L.
+const SELLS: [string, string, number, number, number][] = [
+  ["2026-11-05","IBIT",18,43.0722,-57.4],["2026-11-06","SOLZ",22,8.7582,-27.26],["2026-11-09","BE",8,193.9062,-63.67],
+  ["2026-11-11","CLS",3,236.7933,-103.96],["2026-11-11","CBRS",11,96.7727,-174.68],["2026-11-11","MU",5,770.548,-445.65],["2026-11-11","NVDA",20,173.594,-604.04],["2026-11-11","BE",5,213.5,58.18],
+  ["2026-11-12","ETON",5,65.146,19.9],
+  ["2026-11-13","WULF",50,12.5176,23.28],
+  ["2026-11-18","NVDL",50,15.4386,-146.19],
+  ["2026-11-23","AMD",2,455.395,-60.32],["2026-11-23","CBRS",6,96.8167,-95.02],["2026-11-23","MU",2,703.775,-135],["2026-11-23","BE",5,167.826,-170.19],
+  ["2026-12-01","MSFT",1,479.39,-62.67],
 ];
 // ratio: 1 share becomes N. Total cost is unchanged, so the average is divided by N.
 const SPLITS: [string, string, number][] = [["2026-11-20","SNDK",8]];
@@ -67,11 +69,11 @@ function initial(): Tx[] {
     { id: 12, date: "2026-11-20", type: "YATIRMA", ticker: "", qty: 0, price: 0, amount: 5000, pocket: "" },
   ];
   RAW.forEach((r, i) => t.push({ id: 100 + i, date: r[0], type: "AL", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım" }));
-  SELLS.forEach((r, i) => t.push({ id: 500 + i, date: r[0], type: "SAT", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım" }));
+  SELLS.forEach((r, i) => t.push({ id: 500 + i, date: r[0], type: "SAT", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım", realized: r[4] }));
   SPLITS.forEach((r, i) => t.push({ id: 800 + i, date: r[0], type: "BOLME", ticker: r[1], qty: r[2], price: 0, amount: 0, pocket: "", note: "1→" + r[2] }));
   return t;
 }
-const KEY = "alanim-v7";
+const KEY = "alanim-v8";
 function load<T>(k: string, d: T): T { try { const s = window.localStorage.getItem(k); return s ? (JSON.parse(s) as T) : d; } catch { return d; } }
 function save(k: string, v: unknown) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok */ } }
 
@@ -228,6 +230,43 @@ export default function App() {
 
   const allFix = { pl: m.total - m.deposits, pc: m.deposits > 0 ? ((m.total - m.deposits) / m.deposits) * 100 : 0, inflow: m.deposits };
 
+  const sales = useMemo(() => {
+    const pos: Record<string, { qty: number; cost: number }> = {};
+    const rows: { id: number; date: string; tk: string; qty: number; px: number; avg: number; proceeds: number; pl: number; pc: number }[] = [];
+    [...txs].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id).forEach((t) => {
+      if (t.type === "BOLME") {
+        const p = pos[t.ticker];
+        if (p && t.qty > 0) p.qty *= t.qty;
+      } else if (t.type === "AL" || t.type === "SAT") {
+        const p = pos[t.ticker] || (pos[t.ticker] = { qty: 0, cost: 0 });
+        if (t.type === "AL") { p.qty += t.qty; p.cost += t.amount; }
+        else {
+          const avg = p.qty ? p.cost / p.qty : 0;
+          const proceeds = t.amount;
+          const pl = typeof t.realized === "number" ? t.realized : proceeds - avg * t.qty;
+          const basis = proceeds - pl;
+          rows.push({ id: t.id, date: t.date, tk: t.ticker, qty: t.qty, px: t.price, avg: t.qty ? basis / t.qty : avg, proceeds, pl, pc: basis ? (pl / basis) * 100 : 0 });
+          p.cost -= avg * t.qty;
+          p.qty -= t.qty;
+        }
+      }
+    });
+    rows.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    const by = new Map<string, { tk: string; n: number; qty: number; proceeds: number; pl: number }>();
+    for (const r of rows) {
+      const g = by.get(r.tk) ?? { tk: r.tk, n: 0, qty: 0, proceeds: 0, pl: 0 };
+      g.n += 1; g.qty += r.qty; g.proceeds += r.proceeds; g.pl += r.pl;
+      by.set(r.tk, g);
+    }
+    return {
+      rows,
+      total: rows.reduce((s, r) => s + r.pl, 0),
+      wins: rows.filter((r) => r.pl > 0).length,
+      losses: rows.filter((r) => r.pl < 0).length,
+      symbols: [...by.values()].sort((a, b) => a.pl - b.pl),
+    };
+  }, [txs]);
+
   const sorted = [...m.rows].sort((a, b) => { const k = sort[0]; const av = a[k], bv = b[k]; return (typeof av === "string" ? String(av).localeCompare(String(bv)) : (av as number) - (bv as number)) * sort[1]; });
   const tot = { val: m.stocks, dpl: m.today, pl: m.stocks - m.inv, inv: m.inv };
 
@@ -237,7 +276,14 @@ export default function App() {
     if (!tk || !(q > 0) || !(p > 0)) { setMsg("Hisse, adet ve fiyat gerekli."); return; }
     const held = m.rows.find((r) => r.tk === tk)?.lot ?? 0;
     if (side === "SAT" && editId === null && q > held + 1e-9) { setMsg(`Elde ${held} lot ${tk} var.`); return; }
-    const t: Tx = { id: editId ?? Date.now(), date: fDate, type: side, ticker: tk, qty: q, price: p, amount: q * p, pocket: fPocket, opening: side === "AL" && fOpen, note: fWhy };
+    const prev = editId !== null ? txs.find((x) => x.id === editId) : undefined;
+    let realized: number | undefined;
+    if (side === "SAT") {
+      const kept = prev?.type === "SAT" && prev.ticker === tk && prev.qty === q && prev.price === p && typeof prev.realized === "number";
+      const avg = m.rows.find((r) => r.tk === tk)?.avg ?? 0;
+      realized = kept ? prev.realized : q * p - avg * q;
+    }
+    const t: Tx = { id: editId ?? Date.now(), date: fDate, type: side, ticker: tk, qty: q, price: p, amount: q * p, pocket: fPocket, opening: side === "AL" && fOpen, note: fWhy, realized };
     setTxs(editId !== null ? txs.map((x) => (x.id === editId ? t : x)) : [...txs, t]);
     if (!px[tk]) setPx({ ...px, [tk]: [p, 0] });
     setMsg(editId !== null ? "İşlem düzeltildi." : "İşlem eklendi."); resetForm(); setPanel("");
@@ -530,6 +576,71 @@ export default function App() {
           <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>Weinstein evreleri platformdan alınan değerdir, elle düzenlenebilir. Nakit tek havuzdur, ceplere ayrılmaz.</div>
         </div>
 
+        <div style={card}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "baseline" }}>
+            <span style={{ fontSize: 17, fontWeight: 700 }}>Satışlar ve Gerçekleşen Kâr/Zarar</span>
+            <span style={pill(C.sub, C.card2)}>{sales.rows.length} satış</span>
+          </div>
+          <div style={{ color: C.sub, fontSize: 13, marginTop: 6 }}>ENBD'nin satış anındaki ortalama maliyete göre yazdığı gerçekleşen kâr/zarar. Satış fiyatı = satış tutarı ÷ adet. 20 Kas SNDK 1→8 bölünmesi satış değildir.</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginTop: 14 }}>
+            <div style={{ ...card, background: sales.total >= 0 ? C.greenBg : C.redBg, borderColor: col(sales.total) + "55" }}>
+              <div style={lbl}>Toplam gerçekleşen K/Z</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: col(sales.total), marginTop: 6, ...fig }}>{sgn(sales.total)}</div>
+            </div>
+            <div style={{ ...card, background: C.card2 }}>
+              <div style={lbl}>Kârlı / zararlı satış</div>
+              <div style={{ fontSize: 28, fontWeight: 800, marginTop: 6, ...fig }}><span style={{ color: C.green }}>{sales.wins}</span> <span style={{ color: C.sub }}>/</span> <span style={{ color: C.red }}>{sales.losses}</span></div>
+            </div>
+            <div style={{ ...card, background: C.card2 }}>
+              <div style={lbl}>Satış sayısı</div>
+              <div style={{ fontSize: 28, fontWeight: 800, marginTop: 6, ...fig }}>{sales.rows.length}</div>
+            </div>
+          </div>
+          <div style={{ overflowX: "auto", marginTop: 14, WebkitOverflowScrolling: "touch" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
+              <thead><tr>{["Tarih", "Hisse", "Adet", "Satış fiyatı", "Ortalama maliyet", "Satış tutarı", "Gerçekleşen K/Z", "K/Z %"].map((h, i) => <th key={h} style={{ ...lbl, padding: "10px 8px", textAlign: i < 2 ? "left" : "right", borderBottom: `1px solid ${C.border}`, whiteSpace: "nowrap" }}>{h}</th>)}</tr></thead>
+              <tbody>
+                {sales.rows.map((r) => (
+                  <tr key={r.id}>
+                    <td style={{ ...td, textAlign: "left" }}>{fmtD(r.date)}</td>
+                    <td style={{ ...td, textAlign: "left" }}><b>{r.tk}</b> <span style={{ color: C.sub, fontSize: 11 }}>{NAMES[r.tk] ?? ""}</span></td>
+                    <td style={{ ...td, ...fig }}>{r.qty}</td>
+                    <td style={{ ...td, ...fig }}>{usd(r.px)}</td>
+                    <td style={{ ...td, ...fig }}>{usd(r.avg)}</td>
+                    <td style={{ ...td, ...fig }}>{usd(r.proceeds)}</td>
+                    <td style={{ ...td, ...fig, color: col(r.pl), fontWeight: 700 }}>{sgn(r.pl)}</td>
+                    <td style={{ ...td, ...fig, color: col(r.pc) }}>{pct(r.pc)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div style={{ ...lbl, marginTop: 16 }}>Hisse bazında</div>
+          <div style={{ overflowX: "auto", marginTop: 8, WebkitOverflowScrolling: "touch" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
+              <thead><tr>{["Hisse", "Satış", "Adet", "Satış tutarı", "Gerçekleşen K/Z"].map((h, i) => <th key={h} style={{ ...lbl, padding: "10px 8px", textAlign: i ? "right" : "left", borderBottom: `1px solid ${C.border}`, whiteSpace: "nowrap" }}>{h}</th>)}</tr></thead>
+              <tbody>
+                {sales.symbols.map((g) => (
+                  <tr key={g.tk}>
+                    <td style={{ ...td, textAlign: "left" }}><b>{g.tk}</b> <span style={{ color: C.sub, fontSize: 11 }}>{NAMES[g.tk] ?? ""}</span></td>
+                    <td style={{ ...td, ...fig }}>{g.n}</td>
+                    <td style={{ ...td, ...fig }}>{g.qty}</td>
+                    <td style={{ ...td, ...fig }}>{usd(g.proceeds)}</td>
+                    <td style={{ ...td, ...fig, color: col(g.pl), fontWeight: 700 }}>{sgn(g.pl)}</td>
+                  </tr>
+                ))}
+                <tr style={{ fontWeight: 700 }}>
+                  <td style={{ ...td, textAlign: "left" }}>TOPLAM</td>
+                  <td style={{ ...td, ...fig }}>{sales.rows.length}</td>
+                  <td style={td} />
+                  <td style={{ ...td, ...fig }}>{usd(sales.rows.reduce((s, r) => s + r.proceeds, 0))}</td>
+                  <td style={{ ...td, ...fig, color: col(sales.total) }}>{sgn(sales.total)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         {/* Gösterge açıklamaları */}
         <div style={card}>
           <div style={lbl}>Gösterge Açıklamaları</div>
@@ -543,6 +654,7 @@ export default function App() {
             <li>Ort. maliyet = Σ(adet × fiyat) ÷ Σ adet (alımlar). Anlık K/Z = poz. değeri − yatırılan.</li>
             <li>Önceki kapanış = fiyat ÷ (1 + günlük %). BUGÜN $ = Σ lot × (fiyat − önceki kapanış); Dünkü değer = toplam − BUGÜN $; BUGÜN % = BUGÜN $ ÷ dünkü değer.</li>
             <li>Toplam Kâr/Zarar = güncel toplam portföy − yatırılan toplam para (para girişleri − çekimler). % = kâr ÷ yatırılan para. Örnek: yatırılan 65.000 $, toplam 65.500 $ ise +500 $, %0,77.</li>
+            <li>Gerçekleşen K/Z, ENBD'nin satış tutarı ile satış anındaki ortalama maliyet arasındaki farktır. Bölünme (SNDK 1→8) satır değildir; adedi katlar, toplam maliyeti değiştirmez.</li>
                       </ul>}
         </div>
 
