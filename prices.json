@@ -1,0 +1,154 @@
+{
+  "updatedAt": "2026-12-05T01:29:07.729Z",
+  "marketState": "CLOSED",
+  "quotes": {
+    "ALAB": {
+      "price": 195.51,
+      "prevClose": 217.5
+    },
+    "AMD": {
+      "price": 441.1,
+      "prevClose": 490.488
+    },
+    "AMZN": {
+      "price": 251.9997,
+      "prevClose": 258.78
+    },
+    "ANT": {
+      "price": 125.0448,
+      "prevClose": 121.04
+    },
+    "ARKK": {
+      "price": 71.21,
+      "prevClose": 74.61
+    },
+    "AVGO": {
+      "price": 312.2,
+      "prevClose": 344.08
+    },
+    "BE": {
+      "price": 209.3,
+      "prevClose": 227.18
+    },
+    "BSV": {
+      "price": 76.5342,
+      "prevClose": 76.35
+    },
+    "CBRS": {
+      "price": 101.8473,
+      "prevClose": 128.03
+    },
+    "CLS": {
+      "price": 201.8,
+      "prevClose": 230.19
+    },
+    "CRDO": {
+      "price": 100.56,
+      "prevClose": 113.55
+    },
+    "ETON": {
+      "price": 73.1568,
+      "prevClose": 67.49
+    },
+    "FTGC": {
+      "price": 28.11,
+      "prevClose": 28.375
+    },
+    "GLD": {
+      "price": 347.5,
+      "prevClose": 342.82
+    },
+    "GOOG": {
+      "price": 278.11,
+      "prevClose": 287.74
+    },
+    "HOOD": {
+      "price": 67.5668,
+      "prevClose": 73.2
+    },
+    "IBIT": {
+      "price": 24.9,
+      "prevClose": 29.67
+    },
+    "INTC": {
+      "price": 57.05,
+      "prevClose": 63.06
+    },
+    "META": {
+      "price": 617.9,
+      "prevClose": 627.51
+    },
+    "MRVL": {
+      "price": 146.8,
+      "prevClose": 161.45
+    },
+    "MU": {
+      "price": 710.1,
+      "prevClose": 761.1
+    },
+    "NBIS": {
+      "price": 98.7312,
+      "prevClose": 114.85
+    },
+    "NVDA": {
+      "price": 133.63,
+      "prevClose": 150.57
+    },
+    "QCOM": {
+      "price": 160.4001,
+      "prevClose": 169.03
+    },
+    "QQQ": {
+      "price": 647.61,
+      "prevClose": 672.16
+    },
+    "RKLB": {
+      "price": 54.9813,
+      "prevClose": 60.13
+    },
+    "SEZL": {
+      "price": 150.87,
+      "prevClose": 156.67
+    },
+    "SNDK": {
+      "price": 98.35,
+      "prevClose": 101.12
+    },
+    "SPCX": {
+      "price": 130.75,
+      "prevClose": 138.74
+    },
+    "SPMO": {
+      "price": 127.05,
+      "prevClose": 130.73
+    },
+    "SPOT": {
+      "price": 625.04,
+      "prevClose": 629.89
+    },
+    "STAA": {
+      "price": 26.14,
+      "prevClose": 25.13
+    },
+    "TEM": {
+      "price": 61.65,
+      "prevClose": 64.11
+    },
+    "TLT": {
+      "price": 80.54,
+      "prevClose": 79.87
+    },
+    "VGIT": {
+      "price": 57.2309,
+      "prevClose": 57.01
+    },
+    "VOO": {
+      "price": 665.21,
+      "prevClose": 679.48
+    },
+    "WVE": {
+      "price": 3.1369,
+      "prevClose": 3.37
+    }
+  }
+}
