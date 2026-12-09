@@ -1,0 +1,42 @@
+{
+  "futures": [
+    { "symbol": "ES=F", "name": "S&P 500 vadeli", "digits": 2 },
+    { "symbol": "NQ=F", "name": "Nasdaq 100 vadeli", "digits": 2 },
+    { "symbol": "YM=F", "name": "Dow vadeli", "digits": 0 },
+    { "symbol": "RTY=F", "name": "Russell 2000 vadeli", "digits": 1 }
+  ],
+  "indices": [
+    { "symbol": "^GSPC", "name": "S&P 500", "digits": 2 },
+    { "symbol": "^IXIC", "name": "Nasdaq Composite", "digits": 2 },
+    { "symbol": "^NDX", "name": "Nasdaq 100", "digits": 2 },
+    { "symbol": "^DJI", "name": "Dow Jones", "digits": 2 },
+    { "symbol": "^RUT", "name": "Russell 2000", "digits": 2 },
+    { "symbol": "^VIX", "name": "VIX", "digits": 2 }
+  ],
+  "macro": [
+    { "symbol": "^TNX", "name": "ABD 10 yıllık", "digits": 3, "kind": "yield" },
+    { "symbol": "2YY=F", "name": "ABD 2 yıllık (vadeli)", "digits": 3, "kind": "yield" },
+    { "symbol": "DX-Y.NYB", "name": "Dolar endeksi", "digits": 3 },
+    { "symbol": "GC=F", "name": "Altın", "digits": 1 },
+    { "symbol": "SI=F", "name": "Gümüş", "digits": 3 },
+    { "symbol": "CL=F", "name": "WTI petrol", "digits": 2 },
+    { "symbol": "BZ=F", "name": "Brent petrol", "digits": 2 },
+    { "symbol": "BTC-USD", "name": "Bitcoin", "digits": 0 },
+    { "symbol": "EURUSD=X", "name": "EUR/USD", "digits": 4 },
+    { "symbol": "USDTRY=X", "name": "USD/TRY", "digits": 4 }
+  ],
+  "tech": [
+    { "symbol": "AAPL", "name": "Apple", "digits": 2 },
+    { "symbol": "MSFT", "name": "Microsoft", "digits": 2 },
+    { "symbol": "NVDA", "name": "NVIDIA", "digits": 2 },
+    { "symbol": "GOOG", "name": "Alphabet", "digits": 2 },
+    { "symbol": "AMZN", "name": "Amazon", "digits": 2 },
+    { "symbol": "META", "name": "Meta", "digits": 2 },
+    { "symbol": "TSLA", "name": "Tesla", "digits": 2 },
+    { "symbol": "AVGO", "name": "Broadcom", "digits": 2 },
+    { "symbol": "AMD", "name": "AMD", "digits": 2 },
+    { "symbol": "TSM", "name": "TSMC", "digits": 2 },
+    { "symbol": "MU", "name": "Micron", "digits": 2 },
+    { "symbol": "^SOX", "name": "SOX yarı iletken", "digits": 2 }
+  ]
+}

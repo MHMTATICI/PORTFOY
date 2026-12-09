@@ -1,0 +1,49 @@
+name: Update markets
+
+run-name: markets loop (${{ github.event_name }})
+
+on:
+  schedule:
+    # Backup only. A live run dispatches its own successor.
+    - cron: "15 * * * *"
+    - cron: "45 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/markets.yml
+      - scripts/update-markets.mjs
+      - scripts/poll-markets.sh
+      - scripts/dispatch-markets.mjs
+      - src/market-symbols.json
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: markets-loop
+  cancel-in-progress: false
+
+jobs:
+  markets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Refresh market overview
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/poll-markets.sh
+
+      - name: Dispatch the next run
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/dispatch-markets.mjs

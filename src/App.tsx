@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { TopNav } from "./nav";
 import { useState, useMemo, useEffect, useGrokTheme } from "./grok-canvas-shim";
 import type { ChangeEvent, CSSProperties, ReactNode } from "./grok-canvas-shim";
 
@@ -166,6 +167,7 @@ export default function App() {
   const [journal, setJournal] = useState<{ tk: string; k: string; note: string; d: string }[]>(() => load(KEY + "-j", [] as { tk: string; k: string; note: string; d: string }[]));
   const [jTk, setJTk] = useState(""); const [jK, setJK] = useState("Aldım"); const [jNote, setJNote] = useState("");
 
+  useEffect(() => { document.title = "Alanım — Portföy Takip"; }, []);
   useEffect(() => { save(KEY + "-tx", txs); save(KEY + "-px", px); save(KEY + "-st", stage); save(KEY + "-j", journal); save(KEY + "-ov", manual); }, [txs, px, stage, journal, manual]);
 
   useEffect(() => {
@@ -377,6 +379,7 @@ export default function App() {
   return (
     <div style={{ background: C.bg, color: C.text, minHeight: "100vh", padding: "24px 18px", fontFamily: sans, boxSizing: "border-box" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", display: "flex", flexDirection: "column", gap: 18 }}>
+        <TopNav current="portfoy" />
         <div>
           <div style={{ ...lbl, color: C.blue }}>Haddini Aş · Terminal · Benim Alanım</div>
           <h1 style={{ margin: "6px 0 0", fontSize: 30 }}>Alanım</h1>
