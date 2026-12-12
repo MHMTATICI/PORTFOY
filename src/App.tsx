@@ -116,6 +116,27 @@ function niceStep(span: number): number {
   const nice = err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
   return nice * pow;
 }
+function axisDates(pts: { date: string; x: number }[], widthPx: number): { date: string; x: number }[] {
+  if (pts.length === 0) return [];
+  if (pts.length === 1) return [pts[0]];
+  const slots = widthPx < 480 ? 3 : widthPx < 760 ? 4 : 6;
+  const n = Math.min(slots, pts.length);
+  const picked: { date: string; x: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const p = pts[Math.round((i * (pts.length - 1)) / (n - 1))];
+    if (!picked.some((q) => q.date === p.date)) picked.push(p);
+  }
+  const minDx = 62 / (Math.max(widthPx, 1) / 1200);
+  const kept = [picked[0]];
+  for (let i = 1; i < picked.length - 1; i++) {
+    if (picked[i].x - kept[kept.length - 1].x >= minDx) kept.push(picked[i]);
+  }
+  const last = picked[picked.length - 1];
+  if (kept[kept.length - 1].date === last.date) return kept;
+  if (last.x - kept[kept.length - 1].x < minDx && kept.length > 1) kept.pop();
+  kept.push(last);
+  return kept;
+}
 function axisMoney(v: number): string {
   const sign = v < 0 ? "-" : "";
   const a = Math.abs(v);
@@ -159,6 +180,8 @@ export default function App() {
   const [sort, setSort] = useState<[SortK, number]>(["val", -1]);
   const [panel, setPanel] = useState<"" | "islem" | "nakit" | "liste" | "sim">("");
   const [period, setPeriod] = useState("All");
+  const chartBox = useRef<HTMLDivElement>(null);
+  const [chartW, setChartW] = useState(720);
   const [showTx, setShowTx] = useState(true);
   const [showF, setShowF] = useState(false);
   // İşlem formu
@@ -176,6 +199,15 @@ export default function App() {
   const [jTk, setJTk] = useState(""); const [jK, setJK] = useState("Aldım"); const [jNote, setJNote] = useState("");
 
   useEffect(() => { document.title = "Alanım — Portföy Takip"; }, []);
+  useEffect(() => {
+    const el = chartBox.current;
+    if (!el) return;
+    const apply = () => setChartW(el.clientWidth);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => { save(KEY + "-tx", txs); save(KEY + "-px", px); save(KEY + "-st", stage); save(KEY + "-j", journal); save(KEY + "-ov", manual); }, [txs, px, stage, journal, manual]);
 
   useEffect(() => {
@@ -508,7 +540,12 @@ export default function App() {
             <div style={{ fontSize: 17, fontWeight: 700 }}>Toplam Portföy Performansı</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{["1H", "MTD", "1A", "3A", "YTD", "All"].map((p) => <button key={p} type="button" data-range={p} data-active={period === p ? "true" : "false"} onClick={() => setPeriod(p)} style={{ ...btn(C.blue, C.card2, period === p), padding: "4px 10px", fontSize: 12 }}>{p}</button>)}</div>
           </div>
-          <svg data-period={period} viewBox="0 0 1200 220" width="100%" style={{ marginTop: 12 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", marginTop: 10, fontSize: 13, fontFamily: sans }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><svg width="28" height="12" aria-hidden="true"><line x1="1" y1="6" x2="27" y2="6" stroke={C.green} strokeWidth="2.5" strokeLinecap="round" /></svg>Portföy değeri</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><svg width="28" height="12" aria-hidden="true"><line x1="1" y1="6" x2="27" y2="6" stroke={C.amber} strokeWidth="1.5" strokeDasharray="5 4" /></svg>Yatırılan para</span>
+          </div>
+          <div ref={chartBox}>
+          <svg data-period={period} viewBox="0 0 1200 236" width="100%" style={{ marginTop: 8 }}>
             {(() => {
               const x0 = 64, x1 = 1160, yTop = 28, yBot = 188;
               const ys = series.flatMap((p) => [p.invested, p.value]);
@@ -527,9 +564,20 @@ export default function App() {
               const investedLine = pts.map((p, i) => `${i ? "L" : "M"} ${p.x.toFixed(1)} ${p.yi.toFixed(1)}`).join(" ");
               const labelY = (yy: number) => (yy < yTop + 16 ? yy + 18 : yy - 8);
               const a = pts[0], b = pts[pts.length - 1];
+              const xLabels = axisDates(pts, chartW);
               return (<>
                 {ticks.map((v) => <line key={v} x1={x0} x2={x1} y1={y(v)} y2={y(v)} stroke={C.border} />)}
                 {ticks.map((v) => <text key={`t${v}`} x={x0 - 8} y={y(v) + 4} textAnchor="end" fill={C.sub} fontSize={12} style={fig}>{axisMoney(v)}</text>)}
+                <line x1={x0} x2={x1} y1={yBot} y2={yBot} stroke={C.border} />
+                {xLabels.map((p, i) => {
+                  const anchor = i === 0 ? "start" : i === xLabels.length - 1 ? "end" : "middle";
+                  return (
+                    <g key={p.date}>
+                      <line x1={p.x} x2={p.x} y1={yBot} y2={yBot + 5} stroke={C.border} />
+                      <text x={p.x} y={yBot + 20} textAnchor={anchor} fill={C.sub} fontSize={12} style={{ fontFamily: sans }}>{fmtD(p.date)}</text>
+                    </g>
+                  );
+                })}
                 <path d={area} fill={C.green} opacity={0.12} />
                 <path d={investedLine} fill="none" stroke={C.amber} strokeWidth={1.5} strokeDasharray="5 4" />
                 <path d={valueLine} fill="none" stroke={C.green} strokeWidth={2.5} />
@@ -539,7 +587,8 @@ export default function App() {
               </>);
             })()}
           </svg>
-          <div style={{ fontSize: 12, color: C.sub }}>Seçili aralıktaki defter tarihleri. Yeşil: bugünkü fiyatlarla değer. Kesik sarı: yatırılan para. Ara günler uydurulmadı.</div>
+          </div>
+          <div style={{ fontSize: 12, color: C.sub }}>Seçili aralıktaki defter tarihleri. Ara günler uydurulmadı.</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginTop: 14 }}>
             {[["Şimdi", usd(m.total), C.text], ["Yatırılan para", usd(m.deposits, 0), C.text], ["Kâr/Zarar (yatırılana göre)", `${sgn(chartPl.pl, 0)} · ${pct(chartPl.pc)}`, col(chartPl.pl)], ["ATH'den uzaklık", pct(((m.total - ath) / ath) * 100), m.total >= ath ? C.green : C.red]].map(([l, v, c]) => (
               <div key={l} style={{ ...card, background: C.card2 }}><div style={lbl}>{l}</div><div style={{ fontSize: 20, fontWeight: 700, color: c, marginTop: 6, ...fig }}>{v}</div></div>))}
@@ -561,7 +610,7 @@ export default function App() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}><span style={{ fontSize: 17, fontWeight: 700 }}>P1 Yatırım</span><span style={pill(C.green, C.greenBg)}>{m.rows.length} pozisyon</span><span style={{ color: C.sub, fontSize: 13, ...fig }}>{usd(m.stocks)}</span></div>
           <div style={{ overflowX: "auto", marginTop: 10 }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead><tr>{th("tk", "Hisse", true)}{th("st", "Weinstein")}{th("lot", "Lot")}{th("avg", "Ort. Maliyet")}{th("px", "Bugünkü Fiyat")}{th("val", "Poz. Değeri")}{th("dpl", "Günlük K/Z $")}{th("dpp", "Günlük %")}{th("plp", "K/Z %")}{th("pl", "Anlık K/Z $")}</tr></thead>
+              <thead><tr>{th("tk", "Hisse", true)}{th("st", "Weinstein")}{th("lot", "Lot")}{th("avg", "Ort. Maliyet")}{th("px", "Bugünkü Fiyat")}{th("val", "Poz. Değeri")}{th("dpp", "Gün kapanışı %")}{th("dpl", "Gün kapanışı K/Z $")}{th("plp", "Toplam %")}{th("pl", "Toplam K/Z $")}</tr></thead>
               <tbody>
                 {sorted.map((r) => { const [sf, sb] = stageCol(r.st); return (
                   <tr key={r.tk}>
@@ -571,14 +620,14 @@ export default function App() {
                     <td style={{ ...td, ...fig }}>{usd(r.avg)}</td>
                     <td style={{ ...td, ...fig }}><input type="number" step="0.01" value={String(r.px)} onChange={(e: ChangeEvent<HTMLInputElement>) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { const prev = r.px / (1 + r.dpp / 100); manualRef.current.add(r.tk); setManual((list) => (list.includes(r.tk) ? list : [...list, r.tk])); setPx({ ...px, [r.tk]: [v, prev > 0 ? (v / prev - 1) * 100 : 0] }); } }} style={{ ...inp, width: 90, textAlign: "right", padding: "3px 6px" }} /></td>
                     <td style={{ ...td, ...fig }}>{usd(r.val)}</td>
-                    <td style={{ ...td, ...fig, color: col(r.dpl) }}>{sgn(r.dpl)}</td>
                     <td style={{ ...td, ...fig, color: col(r.dpp) }}>{pct(r.dpp)}</td>
+                    <td style={{ ...td, ...fig, color: col(r.dpl) }}>{sgn(r.dpl)}</td>
                     <td style={{ ...td, ...fig, color: col(r.plp) }}>{pct(r.plp)}</td>
                     <td style={{ ...td, ...fig, color: col(r.pl) }}>{sgn(r.pl)}</td>
                   </tr>); })}
                 <tr style={{ fontWeight: 700 }}>
                   <td style={{ ...td, textAlign: "left" }}>TOPLAM</td><td style={td} /><td style={td} /><td style={td} /><td style={td} />
-                  <td style={{ ...td, ...fig }}>{usd(tot.val)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{sgn(tot.dpl)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{pct((tot.dpl / (tot.val - tot.dpl)) * 100)}</td>
+                  <td style={{ ...td, ...fig }}>{usd(tot.val)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{pct((tot.dpl / (tot.val - tot.dpl)) * 100)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{sgn(tot.dpl)}</td>
                   <td style={{ ...td, ...fig, color: col(tot.pl) }}>{pct((tot.pl / tot.inv) * 100)}</td><td style={{ ...td, ...fig, color: col(tot.pl) }}>{sgn(tot.pl)}</td>
                 </tr>
               </tbody>
@@ -662,8 +711,8 @@ export default function App() {
           {showF && <ul style={{ color: C.sub, fontSize: 13, lineHeight: 1.8, marginTop: 8 }}>
             <li>Pozisyon değeri = lot × fiyat. Toplam portföy = hisse + opsiyon ($0) + nakit.</li>
             <li>Nakit = para girişleri + temettüler − alımlar + satışlar (açılış işaretli alımlar düşülmez).</li>
-            <li>Ort. maliyet = Σ(adet × fiyat) ÷ Σ adet (alımlar). Anlık K/Z = poz. değeri − yatırılan.</li>
-            <li>Önceki kapanış = fiyat ÷ (1 + günlük %). BUGÜN $ = Σ lot × (fiyat − önceki kapanış); Dünkü değer = toplam − BUGÜN $; BUGÜN % = BUGÜN $ ÷ dünkü değer.</li>
+            <li>Ort. maliyet = Σ(adet × fiyat) ÷ Σ adet (alımlar). Toplam K/Z = poz. değeri − yatırılan.</li>
+            <li>Önceki kapanış = fiyat ÷ (1 + gün kapanışı %). Gün kapanışı K/Z $ = Σ lot × (fiyat − önceki kapanış); Dünkü değer = toplam − gün kapanışı K/Z $; Gün kapanışı % = gün kapanışı K/Z $ ÷ dünkü değer.</li>
             <li>Toplam Kâr/Zarar = güncel toplam portföy − yatırılan toplam para (para girişleri − çekimler). % = kâr ÷ yatırılan para. Örnek: yatırılan 70.000 $, toplam 70.500 $ ise +500 $, %0,71.</li>
             <li>Gerçekleşen K/Z, ENBD'nin satış tutarı ile satış anındaki ortalama maliyet arasındaki farktır. Bölünme (SNDK 1→8) satır değildir; adedi katlar, toplam maliyeti değiştirmez.</li>
                       </ul>}
