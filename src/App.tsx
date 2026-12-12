@@ -610,7 +610,7 @@ export default function App() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}><span style={{ fontSize: 17, fontWeight: 700 }}>P1 Yatırım</span><span style={pill(C.green, C.greenBg)}>{m.rows.length} pozisyon</span><span style={{ color: C.sub, fontSize: 13, ...fig }}>{usd(m.stocks)}</span></div>
           <div style={{ overflowX: "auto", marginTop: 10 }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead><tr>{th("tk", "Hisse", true)}{th("st", "Weinstein")}{th("lot", "Lot")}{th("avg", "Ort. Maliyet")}{th("px", "Bugünkü Fiyat")}{th("val", "Poz. Değeri")}{th("dpp", "Gün kapanışı %")}{th("dpl", "Gün kapanışı K/Z $")}{th("plp", "Toplam %")}{th("pl", "Toplam K/Z $")}</tr></thead>
+              <thead><tr>{th("tk", "Hisse", true)}{th("st", "Weinstein")}{th("lot", "Lot")}{th("avg", "Ort. Maliyet")}{th("px", "Bugünkü Fiyat")}{th("val", "Poz. Değeri")}{th("dpl", "Gün kapanışı K/Z $")}{th("dpp", "Gün kapanışı %")}{th("plp", "Toplam %")}{th("pl", "Toplam K/Z $")}</tr></thead>
               <tbody>
                 {sorted.map((r) => { const [sf, sb] = stageCol(r.st); return (
                   <tr key={r.tk}>
@@ -620,14 +620,14 @@ export default function App() {
                     <td style={{ ...td, ...fig }}>{usd(r.avg)}</td>
                     <td style={{ ...td, ...fig }}><input type="number" step="0.01" value={String(r.px)} onChange={(e: ChangeEvent<HTMLInputElement>) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { const prev = r.px / (1 + r.dpp / 100); manualRef.current.add(r.tk); setManual((list) => (list.includes(r.tk) ? list : [...list, r.tk])); setPx({ ...px, [r.tk]: [v, prev > 0 ? (v / prev - 1) * 100 : 0] }); } }} style={{ ...inp, width: 90, textAlign: "right", padding: "3px 6px" }} /></td>
                     <td style={{ ...td, ...fig }}>{usd(r.val)}</td>
-                    <td style={{ ...td, ...fig, color: col(r.dpp) }}>{pct(r.dpp)}</td>
                     <td style={{ ...td, ...fig, color: col(r.dpl) }}>{sgn(r.dpl)}</td>
+                    <td style={{ ...td, ...fig, color: col(r.dpp) }}>{pct(r.dpp)}</td>
                     <td style={{ ...td, ...fig, color: col(r.plp) }}>{pct(r.plp)}</td>
                     <td style={{ ...td, ...fig, color: col(r.pl) }}>{sgn(r.pl)}</td>
                   </tr>); })}
                 <tr style={{ fontWeight: 700 }}>
                   <td style={{ ...td, textAlign: "left" }}>TOPLAM</td><td style={td} /><td style={td} /><td style={td} /><td style={td} />
-                  <td style={{ ...td, ...fig }}>{usd(tot.val)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{pct((tot.dpl / (tot.val - tot.dpl)) * 100)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{sgn(tot.dpl)}</td>
+                  <td style={{ ...td, ...fig }}>{usd(tot.val)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{sgn(tot.dpl)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{pct((tot.dpl / (tot.val - tot.dpl)) * 100)}</td>
                   <td style={{ ...td, ...fig, color: col(tot.pl) }}>{pct((tot.pl / tot.inv) * 100)}</td><td style={{ ...td, ...fig, color: col(tot.pl) }}>{sgn(tot.pl)}</td>
                 </tr>
               </tbody>
