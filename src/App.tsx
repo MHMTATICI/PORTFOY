@@ -11,7 +11,7 @@ const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Neb
 
 // Platformda 28 Eki 08:32 TSİ görünen fiyat ve günlük %
 const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], CRDO: [167.43, 10.77], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NBIS: [170.47, 11.22], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], TLT: [81.63, -0.06], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], ALAB: [215.32, 0], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], SEZL: [155.925, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0], ASMG: [24.5909, 0] };
-const STAGE0: Record<string, string> = { ARKK: "2", BSV: "4", CBRS: "—", CLS: "3", CRDO: "3", FTGC: "2", GLD: "4", META: "3", MU: "2", NBIS: "3", NVDA: "2", QQQ: "2", RKLB: "4", SPCX: "—", SPMO: "3", TLT: "4", VGIT: "4", VOO: "2", BE: "3", ALAB: "—", AMZN: "—", AVGO: "—", ETON: "—", QCOM: "—", SNDK: "—", TEM: "—", WVE: "—", AMD: "—", ANT: "—", MRVL: "—", SPOT: "—", STAA: "—", SEZL: "—", GOOG: "—", HOOD: "—", INTC: "—", IBIT: "—", ASMG: "—" };
+type StageInfo = { stage: string; estimated?: boolean; weeks?: number };
 
 const RAW: [string, string, number, number][] = [
   ["2026-10-19","VGIT",3,57.72],["2026-10-19","SPMO",2,144.64],["2026-10-19","GLD",1,382.10],["2026-10-19","ARKK",3,83.85],["2026-10-19","TLT",3,80.36],["2026-10-19","BSV",3,77.2667],["2026-10-19","QQQ",2,724.45],["2026-10-19","VOO",3,708.6867],["2026-10-19","FTGC",16,31.2013],["2026-10-19","SOLZ",11,10.5373],
@@ -93,7 +93,7 @@ const col = (n: number) => (n >= 0 ? C.green : C.red);
 const TODAY = "2026-12-11";
 const FEED_URL = "https://raw.githubusercontent.com/MHMTATICI/PORTFOY/data/prices.json";
 const MONTHS = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-type Feed = { updatedAt: string; marketState: string; quotes: Record<string, { price: number; prevClose: number }> };
+type Feed = { updatedAt: string; marketState: string; quotes: Record<string, { price: number; prevClose: number }>; stages?: Record<string, StageInfo>; stagesUpdatedAt?: string };
 type Pt = { date: string; invested: number; value: number };
 
 function shiftISO(iso: string, days: number, months: number): string {
@@ -176,7 +176,8 @@ export default function App() {
   const manualRef = useRef<Set<string>>(new Set());
   manualRef.current = new Set(manual);
   const [feed, setFeed] = useState<Feed | null>(null);
-  const [stage, setStage] = useState<Record<string, string>>(() => load(KEY + "-st", STAGE0));
+  const [stage, setStage] = useState<Record<string, string>>(() => { try { window.localStorage.removeItem(KEY + "-st"); } catch { /* yok */ } return load(KEY + "-sto", {} as Record<string, string>); });
+  const [autoStage, setAutoStage] = useState<Record<string, StageInfo>>({});
   const [sort, setSort] = useState<[SortK, number]>(["val", -1]);
   const [panel, setPanel] = useState<"" | "islem" | "nakit" | "liste" | "sim">("");
   const [period, setPeriod] = useState("All");
@@ -208,7 +209,7 @@ export default function App() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  useEffect(() => { save(KEY + "-tx", txs); save(KEY + "-px", px); save(KEY + "-st", stage); save(KEY + "-j", journal); save(KEY + "-ov", manual); }, [txs, px, stage, journal, manual]);
+  useEffect(() => { save(KEY + "-tx", txs); save(KEY + "-px", px); save(KEY + "-sto", stage); save(KEY + "-j", journal); save(KEY + "-ov", manual); }, [txs, px, stage, journal, manual]);
 
   useEffect(() => {
     let stop = false;
@@ -219,6 +220,7 @@ export default function App() {
         const data = (await res.json()) as Feed;
         if (stop || !data?.quotes) return;
         setFeed(data);
+        if (data.stages) setAutoStage(data.stages);
         setPx((cur) => {
           let changed = false;
           const next = { ...cur };
@@ -259,7 +261,10 @@ export default function App() {
       const prev = price / (1 + dp / 100);
       const avg = p.qty ? p.cost / p.qty : 0;
       const val = p.qty * price, inv = avg * p.qty;
-      return { tk, st: stage[tk] ?? "—", lot: p.qty, avg, px: price, val, dpl: p.qty * (price - prev), dpp: dp, pl: val - inv, plp: inv ? ((val - inv) / inv) * 100 : 0, inv, placeholder: !px[tk] };
+      const manualStage = stage[tk];
+      const auto = autoStage[tk];
+      const st = manualStage || auto?.stage || "—";
+      return { tk, st, manualStage: !!manualStage, estimated: !manualStage && !!auto?.estimated, lot: p.qty, avg, px: price, val, dpl: p.qty * (price - prev), dpp: dp, pl: val - inv, plp: inv ? ((val - inv) / inv) * 100 : 0, inv, placeholder: !px[tk] };
     });
     const stocks = rows.reduce((s, r) => s + r.val, 0);
     const total = stocks + cash;
@@ -268,7 +273,7 @@ export default function App() {
     const inflow = (from: string) => flows.filter((f) => f.date >= from).reduce((s, f) => s + f.amt, 0);
     const posIn = (from: string) => flows.filter((f) => f.date >= from && f.amt > 0).reduce((s, f) => s + f.amt, 0);
     return { cash, deposits, divs, rows, stocks, total, today, yday, inflow, posIn, inv: rows.reduce((s, r) => s + r.inv, 0) };
-  }, [txs, px, stage]);
+  }, [txs, px, stage, autoStage]);
 
   const allFix = { pl: m.total - m.deposits, pc: m.deposits > 0 ? ((m.total - m.deposits) / m.deposits) * 100 : 0, inflow: m.deposits };
 
@@ -503,7 +508,7 @@ export default function App() {
                   <td style={td}>{(t.type === "AL" || t.type === "SAT") && <button style={{ ...btn(C.blue, C.blueBg), padding: "3px 8px", fontSize: 12 }} onClick={() => editTx(t)}>düzelt</button>} <button style={{ ...btn(C.red, C.redBg), padding: "3px 8px", fontSize: 12 }} onClick={() => setTxs(txs.filter((x) => x.id !== t.id))}>sil</button></td>
                 </tr>); })}</tbody>
             </table>
-            <div style={{ marginTop: 10 }}><button style={btn(C.sub, C.card2)} onClick={() => { setTxs(initial()); manualRef.current = new Set(); setManual([]); setPx(PX0); setMsg("Ekstre verisine dönüldü."); }}>Ekstre verisine sıfırla</button></div>
+            <div style={{ marginTop: 10 }}><button style={btn(C.sub, C.card2)} onClick={() => { setTxs(initial()); manualRef.current = new Set(); setManual([]); setPx(PX0); setStage({}); setMsg("Ekstre verisine dönüldü."); }}>Ekstre verisine sıfırla</button></div>
           </div>
         )}
 
@@ -615,7 +620,7 @@ export default function App() {
                 {sorted.map((r) => { const [sf, sb] = stageCol(r.st); return (
                   <tr key={r.tk}>
                     <td style={{ ...td, textAlign: "left" }}><b>{r.tk}</b> <span style={{ color: C.sub, fontSize: 11 }}>{NAMES[r.tk] ?? ""}{r.placeholder ? " · fiyat güncellenmeli" : ""}</span></td>
-                    <td style={td}><select value={r.st} onChange={(e: ChangeEvent<HTMLSelectElement>) => setStage({ ...stage, [r.tk]: e.target.value })} style={{ ...pill(sf, sb), border: "none", cursor: "pointer", fontFamily: sans }}>{["—", "1", "2", "3", "4"].map((s) => <option key={s} value={s}>{s === "—" ? "—" : "Evre " + s}</option>)}</select></td>
+                    <td style={td}><select value={r.manualStage ? r.st : "auto"} title={r.estimated ? "Kısa geçmiş: 30 haftadan az veri, bu evre tahmindir." : r.manualStage ? "Elle seçildi. Otomatik, hesaba döner." : "Otomatik hesap"} onChange={(e: ChangeEvent<HTMLSelectElement>) => setStage((cur) => { const next = { ...cur }; if (e.target.value === "auto") delete next[r.tk]; else next[r.tk] = e.target.value; return next; })} style={{ ...pill(sf, sb), border: "none", cursor: "pointer", fontFamily: sans }}><option value="auto">{r.st === "—" ? "Otomatik" : `Evre ${r.st}${r.estimated ? "*" : ""}`}</option>{["1", "2", "3", "4"].map((s) => <option key={s} value={s}>{"Evre " + s}</option>)}</select></td>
                     <td style={{ ...td, ...fig }}>{r.lot}</td>
                     <td style={{ ...td, ...fig }}>{usd(r.avg)}</td>
                     <td style={{ ...td, ...fig }}><input type="number" step="0.01" value={String(r.px)} onChange={(e: ChangeEvent<HTMLInputElement>) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { const prev = r.px / (1 + r.dpp / 100); manualRef.current.add(r.tk); setManual((list) => (list.includes(r.tk) ? list : [...list, r.tk])); setPx({ ...px, [r.tk]: [v, prev > 0 ? (v / prev - 1) * 100 : 0] }); } }} style={{ ...inp, width: 90, textAlign: "right", padding: "3px 6px" }} /></td>
@@ -633,7 +638,7 @@ export default function App() {
               </tbody>
             </table>
           </div>
-          <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>Weinstein evreleri platformdan alınan değerdir, elle düzenlenebilir. Nakit tek havuzdur, ceplere ayrılmaz.</div>
+          <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>Weinstein evreleri haftalık 30 haftalık ortalamadan otomatik hesaplanır ve elle değiştirilebilir. Yıldız, 30 haftadan kısa geçmişle yapılan tahmini gösterir. Nakit tek havuzdur, ceplere ayrılmaz.</div>
         </div>
 
         <div style={card}>

@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { computeStages } from "./weinstein.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -48,7 +49,27 @@ const next = {
 if (metaPath) writeFileSync(metaPath, JSON.stringify({ marketState: next.marketState, updatedAt: next.updatedAt }) + "\n");
 
 const previous = readPrevious(previousPath);
-if (previous && previous.marketState === next.marketState && JSON.stringify(previous.quotes) === JSON.stringify(next.quotes)) {
+const quotesSame = previous && previous.marketState === next.marketState && JSON.stringify(previous.quotes) === JSON.stringify(next.quotes);
+const stageAge = previous?.stagesUpdatedAt ? Date.now() - Date.parse(previous.stagesUpdatedAt) : Infinity;
+let stages = previous?.stages && typeof previous.stages === "object" ? previous.stages : null;
+let stagesUpdatedAt = previous?.stagesUpdatedAt || null;
+if (!stages || !(stageAge < 20 * 60 * 60 * 1000)) {
+  try {
+    const computed = await computeStages(tickers);
+    if (computed && Object.keys(computed).length > 0) {
+      stages = computed;
+      stagesUpdatedAt = new Date().toISOString();
+    }
+  } catch (error) {
+    console.error(`Stage refresh failed (${error}); keeping the previous stages.`);
+  }
+}
+if (stages) {
+  next.stages = stages;
+  next.stagesUpdatedAt = stagesUpdatedAt;
+}
+const stagesSame = JSON.stringify(previous?.stages || null) === JSON.stringify(next.stages || null);
+if (quotesSame && stagesSame) {
   console.log("unchanged");
   process.exit(0);
 }
