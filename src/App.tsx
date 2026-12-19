@@ -10,7 +10,7 @@ const C = { bg: "#070b16", card: "#0e1527", card2: "#121b31", border: "#1f2a44",
 const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Nebius", SPCX: "SpaceX", BE: "Bloom Energy", META: "Meta", CBRS: "Cerebras", RKLB: "Rocket Lab", CRDO: "Credo", CLS: "Celestica", ARKK: "ARK Innovation", VGIT: "Vanguard Orta Vade Hazine", TLT: "iShares 20+ Yıl Hazine", BSV: "Vanguard Kısa Vade Tahvil", GLD: "SPDR Gold", FTGC: "First Trust Emtia", SPMO: "S&P 500 Momentum", QQQ: "Invesco QQQ", VOO: "Vanguard S&P 500", ALAB: "Astera Labs", AMZN: "Amazon", AVGO: "Broadcom", ETON: "Eton Pharmaceuticals", MSFT: "Microsoft", QCOM: "Qualcomm", SNDK: "SanDisk", TEM: "Tempus AI", WULF: "TeraWulf", WVE: "WAVE Life Sciences", AMD: "AMD", ANT: "Anthropic", MRVL: "Marvell", SPOT: "Spotify", STAA: "Staar Surgical", SEZL: "Sezzle", NVDL: "NVDL 2x NVIDIA", GOOG: "Alphabet", HOOD: "Robinhood", INTC: "Intel", IBIT: "iShares Bitcoin", SOLZ: "Solana ETF", ASMG: "2x Long ASML" };
 
 // Platformda 28 Eki 08:32 TSİ görünen fiyat ve günlük %
-const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], CRDO: [167.43, 10.77], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NBIS: [170.47, 11.22], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], TLT: [81.63, -0.06], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], ALAB: [215.32, 0], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], SEZL: [155.925, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0], ASMG: [24.5909, 0] };
+const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], CRDO: [167.43, 10.77], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NBIS: [170.47, 11.22], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], ALAB: [215.32, 0], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0], ASMG: [24.5909, 0] };
 type StageInfo = { stage: string; estimated?: boolean; weeks?: number };
 
 const RAW: [string, string, number, number][] = [
@@ -45,6 +45,8 @@ const RAW: [string, string, number, number][] = [
   ["2026-12-07","SPCX",3,130.04],["2026-12-07","ANT",2,118.05],["2026-12-07","ASMG",11,24.5909],
   ["2026-12-08","SNDK",4,89.265],
   ["2026-12-09","IBIT",20,28.754],
+  ["2026-12-11","NVDA",7,128.56],
+  ["2026-12-18","CBRS",4,143.875],["2026-12-18","NVDA",4,140.525],
 ];
 // date, ticker, qty, booked sale price (proceeds ÷ qty), ENBD realized P/L against average cost.
 // The 20 Nov SNDK 1→8 split is a corporate action in SPLITS, not a sale, and has no realized P/L.
@@ -57,6 +59,9 @@ const SELLS: [string, string, number, number, number][] = [
   ["2026-11-23","AMD",2,455.395,-60.32],["2026-11-23","CBRS",6,96.8167,-95.02],["2026-11-23","MU",2,703.775,-135],["2026-11-23","BE",5,167.826,-170.19],
   ["2026-12-01","MSFT",1,479.39,-62.67],
   ["2026-12-03","IBIT",15,29.6493,-73.96],
+  ["2026-12-11","SEZL",4,151.94,-15.94],
+  ["2026-12-17","TLT",22,80.5264,-7.02],["2026-12-17","VOO",4,657.9825,-194.17],["2026-12-17","QQQ",2,663.565,-107.92],
+  ["2026-12-18","SPCX",5,151.436,51.34],["2026-12-18","MU",2,801.335,60.12],
 ];
 // ratio: 1 share becomes N. Total cost is unchanged, so the average is divided by N.
 const SPLITS: [string, string, number][] = [["2026-11-20","SNDK",8]];
@@ -76,13 +81,15 @@ function initial(): Tx[] {
     { id: 12, date: "2026-11-20", type: "YATIRMA", ticker: "", qty: 0, price: 0, amount: 5000, pocket: "" },
     { id: 13, date: "2026-12-03", type: "YATIRMA", ticker: "", qty: 0, price: 0, amount: 5000, pocket: "" },
     { id: 14, date: "2026-12-10", type: "DUZELT", ticker: "", qty: 0, price: 0, amount: 9.78, pocket: "", note: "Ekstre nakit farkı" },
+    { id: 15, date: "2026-12-14", type: "TEMETTU", ticker: "GOOG", qty: 0, price: 0, amount: 1.23, pocket: "", note: "GOOG temettü" },
+    { id: 16, date: "2026-12-17", type: "TEMETTU", ticker: "QCOM", qty: 0, price: 0, amount: 4.51, pocket: "", note: "QCOM temettü" },
   ];
   RAW.forEach((r, i) => t.push({ id: 100 + i, date: r[0], type: "AL", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım" }));
   SELLS.forEach((r, i) => t.push({ id: 500 + i, date: r[0], type: "SAT", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım", realized: r[4] }));
   SPLITS.forEach((r, i) => t.push({ id: 800 + i, date: r[0], type: "BOLME", ticker: r[1], qty: r[2], price: 0, amount: 0, pocket: "", note: "1→" + r[2] }));
   return t;
 }
-const KEY = "alanim-v9";
+const KEY = "alanim-v10";
 function load<T>(k: string, d: T): T { try { const s = window.localStorage.getItem(k); return s ? (JSON.parse(s) as T) : d; } catch { return d; } }
 function save(k: string, v: unknown) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok */ } }
 
@@ -90,7 +97,7 @@ const usd = (n: number, d = 2) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleStr
 const sgn = (n: number, d = 2) => (n >= 0 ? "+" : "") + usd(n, d);
 const pct = (n: number) => (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
 const col = (n: number) => (n >= 0 ? C.green : C.red);
-const TODAY = "2026-12-11";
+const TODAY = "2026-12-19";
 const FEED_URL = "https://raw.githubusercontent.com/MHMTATICI/PORTFOY/data/prices.json";
 const MONTHS = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 type Feed = { updatedAt: string; marketState: string; quotes: Record<string, { price: number; prevClose: number }>; stages?: Record<string, StageInfo>; stagesUpdatedAt?: string };
