@@ -7,10 +7,10 @@ type Tx = { id: number; date: string; type: "AL" | "SAT" | "YATIRMA" | "CEKME" |
 
 const C = { bg: "#070b16", card: "#0e1527", card2: "#121b31", border: "#1f2a44", text: "#e6ebf5", sub: "#8a96b0", green: "#22c55e", red: "#ef4444", amber: "#f59e0b", blue: "#3b82f6", greenBg: "#0f2a1c", amberBg: "#2a210b", redBg: "#2a1111", blueBg: "#0f1d3a" };
 
-const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Nebius", SPCX: "SpaceX", BE: "Bloom Energy", META: "Meta", CBRS: "Cerebras", RKLB: "Rocket Lab", CRDO: "Credo", CLS: "Celestica", ARKK: "ARK Innovation", VGIT: "Vanguard Orta Vade Hazine", TLT: "iShares 20+ Yıl Hazine", BSV: "Vanguard Kısa Vade Tahvil", GLD: "SPDR Gold", FTGC: "First Trust Emtia", SPMO: "S&P 500 Momentum", QQQ: "Invesco QQQ", VOO: "Vanguard S&P 500", ALAB: "Astera Labs", AMZN: "Amazon", AVGO: "Broadcom", ETON: "Eton Pharmaceuticals", MSFT: "Microsoft", QCOM: "Qualcomm", SNDK: "SanDisk", TEM: "Tempus AI", WULF: "TeraWulf", WVE: "WAVE Life Sciences", AMD: "AMD", ANT: "Anthropic", MRVL: "Marvell", SPOT: "Spotify", STAA: "Staar Surgical", SEZL: "Sezzle", NVDL: "NVDL 2x NVIDIA", GOOG: "Alphabet", HOOD: "Robinhood", INTC: "Intel", IBIT: "iShares Bitcoin", SOLZ: "Solana ETF", ASMG: "2x Long ASML" };
+const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Nebius", SPCX: "SpaceX", BE: "Bloom Energy", META: "Meta", CBRS: "Cerebras", RKLB: "Rocket Lab", CRDO: "Credo", CLS: "Celestica", ARKK: "ARK Innovation", VGIT: "Vanguard Orta Vade Hazine", TLT: "iShares 20+ Yıl Hazine", BSV: "Vanguard Kısa Vade Tahvil", GLD: "SPDR Gold", FTGC: "First Trust Emtia", SPMO: "S&P 500 Momentum", QQQ: "Invesco QQQ", VOO: "Vanguard S&P 500", ALAB: "Astera Labs", AMZN: "Amazon", AVGO: "Broadcom", ETON: "Eton Pharmaceuticals", MSFT: "Microsoft", QCOM: "Qualcomm", SNDK: "SanDisk", TEM: "Tempus AI", WULF: "TeraWulf", WVE: "WAVE Life Sciences", AMD: "AMD", ANT: "Anthropic", MRVL: "Marvell", SPOT: "Spotify", STAA: "Staar Surgical", SEZL: "Sezzle", NVDL: "NVDL 2x NVIDIA", GOOG: "Alphabet", HOOD: "Robinhood", INTC: "Intel", IBIT: "iShares Bitcoin", SOLZ: "Solana ETF", ASMG: "2x Long ASML", PLTR: "Palantir" };
 
 // Platformda 28 Eki 08:32 TSİ görünen fiyat ve günlük %
-const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], CRDO: [167.43, 10.77], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NBIS: [170.47, 11.22], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], ALAB: [215.32, 0], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0], ASMG: [24.5909, 0] };
+const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], ALAB: [215.32, 0], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0], ASMG: [24.5909, 0], PLTR: [206.396, 0] };
 type StageInfo = { stage: string; estimated?: boolean; weeks?: number };
 
 const RAW: [string, string, number, number][] = [
@@ -47,6 +47,7 @@ const RAW: [string, string, number, number][] = [
   ["2026-12-09","IBIT",20,28.754],
   ["2026-12-11","NVDA",7,128.56],
   ["2026-12-18","CBRS",4,143.875],["2026-12-18","NVDA",4,140.525],
+  ["2026-12-22","PLTR",5,206.396],
 ];
 // date, ticker, qty, booked sale price (proceeds ÷ qty), ENBD realized P/L against average cost.
 // The 20 Nov SNDK 1→8 split is a corporate action in SPLITS, not a sale, and has no realized P/L.
@@ -62,6 +63,7 @@ const SELLS: [string, string, number, number, number][] = [
   ["2026-12-11","SEZL",4,151.94,-15.94],
   ["2026-12-17","TLT",22,80.5264,-7.02],["2026-12-17","VOO",4,657.9825,-194.17],["2026-12-17","QQQ",2,663.565,-107.92],
   ["2026-12-18","SPCX",5,151.436,51.34],["2026-12-18","MU",2,801.335,60.12],
+  ["2026-12-22","NBIS",24,93.3117,-1033.80],["2026-12-22","CRDO",10,93.282,-503.72],
 ];
 // ratio: 1 share becomes N. Total cost is unchanged, so the average is divided by N.
 const SPLITS: [string, string, number][] = [["2026-11-20","SNDK",8]];
@@ -83,13 +85,17 @@ function initial(): Tx[] {
     { id: 14, date: "2026-12-10", type: "DUZELT", ticker: "", qty: 0, price: 0, amount: 9.78, pocket: "", note: "Ekstre nakit farkı" },
     { id: 15, date: "2026-12-14", type: "TEMETTU", ticker: "GOOG", qty: 0, price: 0, amount: 1.23, pocket: "", note: "GOOG temettü" },
     { id: 16, date: "2026-12-17", type: "TEMETTU", ticker: "QCOM", qty: 0, price: 0, amount: 4.51, pocket: "", note: "QCOM temettü" },
+    { id: 17, date: "2026-12-21", type: "TEMETTU", ticker: "VGIT", qty: 0, price: 0, amount: 0.85, pocket: "", note: "VGIT temettü" },
+    { id: 18, date: "2026-12-21", type: "TEMETTU", ticker: "BSV", qty: 0, price: 0, amount: 1.18, pocket: "", note: "BSV temettü" },
+    { id: 19, date: "2026-12-22", type: "TEMETTU", ticker: "FTGC", qty: 0, price: 0, amount: 150.41, pocket: "", note: "FTGC temettü" },
+    { id: 20, date: "2026-12-22", type: "TEMETTU", ticker: "META", qty: 0, price: 0, amount: 0.73, pocket: "", note: "META temettü" },
   ];
   RAW.forEach((r, i) => t.push({ id: 100 + i, date: r[0], type: "AL", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım" }));
   SELLS.forEach((r, i) => t.push({ id: 500 + i, date: r[0], type: "SAT", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım", realized: r[4] }));
   SPLITS.forEach((r, i) => t.push({ id: 800 + i, date: r[0], type: "BOLME", ticker: r[1], qty: r[2], price: 0, amount: 0, pocket: "", note: "1→" + r[2] }));
   return t;
 }
-const KEY = "alanim-v10";
+const KEY = "alanim-v11";
 function load<T>(k: string, d: T): T { try { const s = window.localStorage.getItem(k); return s ? (JSON.parse(s) as T) : d; } catch { return d; } }
 function save(k: string, v: unknown) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok */ } }
 
@@ -97,7 +103,7 @@ const usd = (n: number, d = 2) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleStr
 const sgn = (n: number, d = 2) => (n >= 0 ? "+" : "") + usd(n, d);
 const pct = (n: number) => (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
 const col = (n: number) => (n >= 0 ? C.green : C.red);
-const TODAY = "2026-12-19";
+const TODAY = "2026-12-23";
 const FEED_URL = "https://raw.githubusercontent.com/MHMTATICI/PORTFOY/data/prices.json";
 const MONTHS = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 type Feed = { updatedAt: string; marketState: string; quotes: Record<string, { price: number; prevClose: number }>; stages?: Record<string, StageInfo>; stagesUpdatedAt?: string };
@@ -622,30 +628,33 @@ export default function App() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}><span style={{ fontSize: 17, fontWeight: 700 }}>P1 Yatırım</span><span style={pill(C.green, C.greenBg)}>{m.rows.length} pozisyon</span><span style={{ color: C.sub, fontSize: 13, ...fig }}>{usd(m.stocks)}</span></div>
           <div style={{ overflowX: "auto", marginTop: 10 }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead><tr>{th("tk", "Hisse", true)}{th("st", "Weinstein")}{th("lot", "Lot")}{th("avg", "Ort. Maliyet")}{th("px", "Bugünkü Fiyat")}{th("val", "Poz. Değeri")}{th("dpl", "Gün kapanışı K/Z $")}{th("dpp", "Gün kapanışı %")}{th("plp", "Toplam %")}{th("pl", "Toplam K/Z $")}</tr></thead>
+              <thead><tr>{th("tk", "Hisse", true)}{th("dpp", "Gün kapanışı %")}{th("plp", "Toplam %")}{th("dpl", "Gün kapanışı K/Z $")}{th("pl", "Toplam K/Z $")}{th("lot", "Lot")}{th("avg", "Ort. Maliyet")}{th("px", "Bugünkü Fiyat")}{th("val", "Poz. Değeri")}</tr></thead>
               <tbody>
-                {sorted.map((r) => { const [sf, sb] = stageCol(r.st); return (
+                {sorted.map((r) => (
                   <tr key={r.tk}>
                     <td style={{ ...td, textAlign: "left" }}><b>{r.tk}</b> <span style={{ color: C.sub, fontSize: 11 }}>{NAMES[r.tk] ?? ""}{r.placeholder ? " · fiyat güncellenmeli" : ""}</span></td>
-                    <td style={td}><select value={r.manualStage ? r.st : "auto"} title={r.estimated ? "Kısa geçmiş: 30 haftadan az veri, bu evre tahmindir." : r.manualStage ? "Elle seçildi. Otomatik, hesaba döner." : "Otomatik hesap"} onChange={(e: ChangeEvent<HTMLSelectElement>) => setStage((cur) => { const next = { ...cur }; if (e.target.value === "auto") delete next[r.tk]; else next[r.tk] = e.target.value; return next; })} style={{ ...pill(sf, sb), border: "none", cursor: "pointer", fontFamily: sans }}><option value="auto">{r.st === "—" ? "Otomatik" : `Evre ${r.st}${r.estimated ? "*" : ""}`}</option>{["1", "2", "3", "4"].map((s) => <option key={s} value={s}>{"Evre " + s}</option>)}</select></td>
+                    <td style={{ ...td, ...fig, color: col(r.dpp) }}>{pct(r.dpp)}</td>
+                    <td style={{ ...td, ...fig, color: col(r.plp) }}>{pct(r.plp)}</td>
+                    <td style={{ ...td, ...fig, color: col(r.dpl) }}>{sgn(r.dpl)}</td>
+                    <td style={{ ...td, ...fig, color: col(r.pl) }}>{sgn(r.pl)}</td>
                     <td style={{ ...td, ...fig }}>{r.lot}</td>
                     <td style={{ ...td, ...fig }}>{usd(r.avg)}</td>
                     <td style={{ ...td, ...fig }}><input type="number" step="0.01" value={String(r.px)} onChange={(e: ChangeEvent<HTMLInputElement>) => { const v = parseFloat(e.target.value); if (!isNaN(v)) { const prev = r.px / (1 + r.dpp / 100); manualRef.current.add(r.tk); setManual((list) => (list.includes(r.tk) ? list : [...list, r.tk])); setPx({ ...px, [r.tk]: [v, prev > 0 ? (v / prev - 1) * 100 : 0] }); } }} style={{ ...inp, width: 90, textAlign: "right", padding: "3px 6px" }} /></td>
                     <td style={{ ...td, ...fig }}>{usd(r.val)}</td>
-                    <td style={{ ...td, ...fig, color: col(r.dpl) }}>{sgn(r.dpl)}</td>
-                    <td style={{ ...td, ...fig, color: col(r.dpp) }}>{pct(r.dpp)}</td>
-                    <td style={{ ...td, ...fig, color: col(r.plp) }}>{pct(r.plp)}</td>
-                    <td style={{ ...td, ...fig, color: col(r.pl) }}>{sgn(r.pl)}</td>
-                  </tr>); })}
+                  </tr>))}
                 <tr style={{ fontWeight: 700 }}>
-                  <td style={{ ...td, textAlign: "left" }}>TOPLAM</td><td style={td} /><td style={td} /><td style={td} /><td style={td} />
-                  <td style={{ ...td, ...fig }}>{usd(tot.val)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{sgn(tot.dpl)}</td><td style={{ ...td, ...fig, color: col(tot.dpl) }}>{pct((tot.dpl / (tot.val - tot.dpl)) * 100)}</td>
-                  <td style={{ ...td, ...fig, color: col(tot.pl) }}>{pct((tot.pl / tot.inv) * 100)}</td><td style={{ ...td, ...fig, color: col(tot.pl) }}>{sgn(tot.pl)}</td>
+                  <td style={{ ...td, textAlign: "left" }}>TOPLAM</td>
+                  <td style={{ ...td, ...fig, color: col(tot.dpl) }}>{pct((tot.dpl / (tot.val - tot.dpl)) * 100)}</td>
+                  <td style={{ ...td, ...fig, color: col(tot.pl) }}>{pct((tot.pl / tot.inv) * 100)}</td>
+                  <td style={{ ...td, ...fig, color: col(tot.dpl) }}>{sgn(tot.dpl)}</td>
+                  <td style={{ ...td, ...fig, color: col(tot.pl) }}>{sgn(tot.pl)}</td>
+                  <td style={td} /><td style={td} /><td style={td} />
+                  <td style={{ ...td, ...fig }}>{usd(tot.val)}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>Weinstein evreleri haftalık 30 haftalık ortalamadan otomatik hesaplanır ve elle değiştirilebilir. Yıldız, 30 haftadan kısa geçmişle yapılan tahmini gösterir. Nakit tek havuzdur, ceplere ayrılmaz.</div>
+          <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>Nakit tek havuzdur, ceplere ayrılmaz.</div>
         </div>
 
         <div style={card}>
