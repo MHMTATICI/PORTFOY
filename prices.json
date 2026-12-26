@@ -1,0 +1,336 @@
+{
+  "updatedAt": "2026-12-26T10:21:10.056Z",
+  "marketState": "CLOSED",
+  "quotes": {
+    "AMD": {
+      "price": 479.7,
+      "prevClose": 487.62
+    },
+    "AMZN": {
+      "price": 273.8287,
+      "prevClose": 273.24
+    },
+    "ANET": {
+      "price": 235.162,
+      "prevClose": 231.83
+    },
+    "ANT": {
+      "price": 157.861,
+      "prevClose": 152.91
+    },
+    "ARKK": {
+      "price": 77,
+      "prevClose": 76.74
+    },
+    "ASMG": {
+      "price": 24.6887,
+      "prevClose": 25.37
+    },
+    "AVGO": {
+      "price": 396.79,
+      "prevClose": 399.65
+    },
+    "BE": {
+      "price": 211.9,
+      "prevClose": 217.51
+    },
+    "BSV": {
+      "price": 76.41,
+      "prevClose": 76.36
+    },
+    "CBRS": {
+      "price": 129.3,
+      "prevClose": 130.3
+    },
+    "CLS": {
+      "price": 227.665,
+      "prevClose": 227.73
+    },
+    "ETON": {
+      "price": 69.28,
+      "prevClose": 67.74
+    },
+    "FTGC": {
+      "price": 21,
+      "prevClose": 21.26
+    },
+    "GLD": {
+      "price": 332.8,
+      "prevClose": 331.31
+    },
+    "GOOG": {
+      "price": 287.81,
+      "prevClose": 285.5
+    },
+    "HOOD": {
+      "price": 76.3441,
+      "prevClose": 75.76
+    },
+    "IBIT": {
+      "price": 27.47,
+      "prevClose": 26.67
+    },
+    "IBM": {
+      "price": 284.238,
+      "prevClose": 280.08
+    },
+    "INTC": {
+      "price": 56.7395,
+      "prevClose": 58
+    },
+    "META": {
+      "price": 736.25,
+      "prevClose": 730.22
+    },
+    "MRVL": {
+      "price": 159.89,
+      "prevClose": 164.58
+    },
+    "MU": {
+      "price": 757.34,
+      "prevClose": 771.03
+    },
+    "NVDA": {
+      "price": 140.86,
+      "prevClose": 140.81
+    },
+    "PLTR": {
+      "price": 207.41,
+      "prevClose": 207.83
+    },
+    "QCOM": {
+      "price": 164.86,
+      "prevClose": 164.19
+    },
+    "QQQ": {
+      "price": 679.749,
+      "prevClose": 677.26
+    },
+    "RKLB": {
+      "price": 56,
+      "prevClose": 57.395
+    },
+    "RKT": {
+      "price": 15.6184,
+      "prevClose": 15.36
+    },
+    "SNDK": {
+      "price": 87.33,
+      "prevClose": 87.315
+    },
+    "SPCX": {
+      "price": 154.9899,
+      "prevClose": 154.91
+    },
+    "SPMO": {
+      "price": 128.731,
+      "prevClose": 128.75
+    },
+    "SPOT": {
+      "price": 619.51,
+      "prevClose": 612.74
+    },
+    "STAA": {
+      "price": 25.09,
+      "prevClose": 25.8
+    },
+    "TEM": {
+      "price": 66.44,
+      "prevClose": 67.18
+    },
+    "TOL": {
+      "price": 131.23,
+      "prevClose": 130.49
+    },
+    "VGIT": {
+      "price": 57.25,
+      "prevClose": 57.14
+    },
+    "VOO": {
+      "price": 680.2,
+      "prevClose": 675.39
+    },
+    "WVE": {
+      "price": 2.6,
+      "prevClose": 2.68
+    }
+  },
+  "stages": {
+    "ALAB": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "AMD": {
+      "stage": "3",
+      "estimated": false,
+      "weeks": 106
+    },
+    "AMZN": {
+      "stage": "3",
+      "estimated": false,
+      "weeks": 106
+    },
+    "ANT": {
+      "stage": "—",
+      "estimated": false,
+      "weeks": 7
+    },
+    "ARKK": {
+      "stage": "1",
+      "estimated": false,
+      "weeks": 106
+    },
+    "ASMG": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 103
+    },
+    "AVGO": {
+      "stage": "1",
+      "estimated": false,
+      "weeks": 106
+    },
+    "BE": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "BSV": {
+      "stage": "1",
+      "estimated": false,
+      "weeks": 106
+    },
+    "CBRS": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 34
+    },
+    "CLS": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "ETON": {
+      "stage": "2",
+      "estimated": false,
+      "weeks": 106
+    },
+    "FTGC": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "GLD": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "GOOG": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "HOOD": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "IBIT": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "INTC": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "META": {
+      "stage": "2",
+      "estimated": false,
+      "weeks": 106
+    },
+    "MRVL": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "MU": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "NVDA": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "PLTR": {
+      "stage": "2",
+      "estimated": false,
+      "weeks": 106
+    },
+    "QCOM": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "QQQ": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "RKLB": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "SNDK": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 99
+    },
+    "SPCX": {
+      "stage": "1",
+      "estimated": true,
+      "weeks": 30
+    },
+    "SPMO": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    },
+    "SPOT": {
+      "stage": "2",
+      "estimated": false,
+      "weeks": 106
+    },
+    "STAA": {
+      "stage": "3",
+      "estimated": false,
+      "weeks": 106
+    },
+    "TEM": {
+      "stage": "2",
+      "estimated": false,
+      "weeks": 106
+    },
+    "VGIT": {
+      "stage": "1",
+      "estimated": false,
+      "weeks": 106
+    },
+    "VOO": {
+      "stage": "1",
+      "estimated": false,
+      "weeks": 106
+    },
+    "WVE": {
+      "stage": "4",
+      "estimated": false,
+      "weeks": 106
+    }
+  },
+  "stagesUpdatedAt": "2026-12-25T23:18:14.842Z"
+}
