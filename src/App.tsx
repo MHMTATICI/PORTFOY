@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { TopNav } from "./nav";
 import { useState, useMemo, useEffect, useGrokTheme } from "./grok-canvas-shim";
 import type { ChangeEvent, CSSProperties, ReactNode } from "./grok-canvas-shim";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 type Tx = { id: number; date: string; type: "AL" | "SAT" | "YATIRMA" | "CEKME" | "DUZELT" | "TEMETTU" | "BOLME"; ticker: string; qty: number; price: number; amount: number; pocket: string; opening?: boolean; note?: string; realized?: number };
 
@@ -184,6 +185,28 @@ const fig: CSSProperties = { fontFamily: sans, fontVariantNumeric: "tabular-nums
 const stageCol = (s: string) => (s === "2" ? [C.green, C.greenBg] : s === "3" ? [C.amber, C.amberBg] : s === "4" ? [C.red, C.redBg] : [C.sub, C.card2]);
 
 type SortK = "tk" | "st" | "lot" | "avg" | "px" | "val" | "dpl" | "dpp" | "plp" | "pl";
+const HOLD_COLS: { k: SortK; label: string; left?: boolean; def: number; min: number }[] = [
+  { k: "tk", label: "Hisse", left: true, def: 176, min: 112 },
+  { k: "dpp", label: "Gün kapanışı %", def: 124, min: 92 },
+  { k: "plp", label: "Toplam %", def: 96, min: 78 },
+  { k: "dpl", label: "Gün kapanışı K/Z $", def: 152, min: 118 },
+  { k: "pl", label: "Toplam K/Z $", def: 128, min: 104 },
+  { k: "lot", label: "Lot", def: 64, min: 52 },
+  { k: "avg", label: "Ort. Maliyet", def: 112, min: 92 },
+  { k: "px", label: "Bugünkü Fiyat", def: 124, min: 104 },
+  { k: "val", label: "Poz. Değeri", def: 112, min: 96 },
+];
+const COL_KEY = "alanim-holdings-cols";
+function defaultCols() { return HOLD_COLS.map((c) => c.def); }
+function loadCols(): number[] {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(COL_KEY) || "null") as unknown;
+    if (Array.isArray(raw) && raw.length === HOLD_COLS.length && raw.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      return raw.map((n, i) => Math.max(HOLD_COLS[i].min, Math.round(n)));
+    }
+  } catch { /* varsayılan */ }
+  return defaultCols();
+}
 
 export default function App() {
   useGrokTheme();
@@ -196,6 +219,10 @@ export default function App() {
   const [stage, setStage] = useState<Record<string, string>>(() => { try { window.localStorage.removeItem(KEY + "-st"); } catch { /* yok */ } return load(KEY + "-sto", {} as Record<string, string>); });
   const [autoStage, setAutoStage] = useState<Record<string, StageInfo>>({});
   const [sort, setSort] = useState<[SortK, number]>(["val", -1]);
+  const [colW, setColW] = useState<number[]>(loadCols);
+  const [dragCol, setDragCol] = useState<number | null>(null);
+  const [hoverCol, setHoverCol] = useState<number | null>(null);
+  const colDrag = useRef<{ i: number; x: number; w: number } | null>(null);
   const [panel, setPanel] = useState<"" | "islem" | "nakit" | "liste" | "sim">("");
   const [period, setPeriod] = useState("All");
   const chartBox = useRef<HTMLDivElement>(null);
@@ -371,8 +398,59 @@ export default function App() {
   let acc = 0;
   const arcs = parts.filter((p) => p.v > 0).map((p) => { const a0 = (acc / m.total) * Math.PI * 2; acc += p.v; const a1 = (acc / m.total) * Math.PI * 2; const r = 70, cx = 90, cy = 90; const large = a1 - a0 > Math.PI ? 1 : 0; return { c: p.c, d: `M ${cx + r * Math.sin(a0)} ${cy - r * Math.cos(a0)} A ${r} ${r} 0 ${large} 1 ${cx + r * Math.sin(a1)} ${cy - r * Math.cos(a1)}` }; });
 
-  const th = (k: SortK, t: string, left = false) => <th key={k} onClick={() => setSort([k, sort[0] === k ? -sort[1] : -1])} style={{ ...lbl, padding: "10px 8px", textAlign: left ? "left" : "right", cursor: "pointer", borderBottom: `1px solid ${C.border}`, whiteSpace: "nowrap" }}>{t}{sort[0] === k ? (sort[1] < 0 ? " ▼" : " ▲") : ""}</th>;
-  const td: CSSProperties = { padding: "9px 8px", textAlign: "right", borderBottom: `1px solid ${C.border}`, fontSize: 13, whiteSpace: "nowrap" };
+  const colsCustom = colW.some((w, i) => w !== HOLD_COLS[i].def);
+  const saveCols = (next: number[]) => { setColW(next); save(COL_KEY, next); };
+  const endColDrag = () => {
+    if (!colDrag.current) return;
+    colDrag.current = null;
+    setDragCol(null);
+    document.body.style.userSelect = "";
+    document.body.style.cursor = "";
+    setColW((cur) => { save(COL_KEY, cur); return cur; });
+  };
+  const th = (k: SortK, t: string, left = false) => {
+    const i = HOLD_COLS.findIndex((c) => c.k === k);
+    const lit = hoverCol === i || dragCol === i;
+    return (
+      <th key={k} onClick={() => setSort([k, sort[0] === k ? -sort[1] : -1])} style={{ ...lbl, position: "relative", padding: "10px 12px 10px 8px", textAlign: left ? "left" : "right", cursor: "pointer", borderBottom: `1px solid ${C.border}`, whiteSpace: "nowrap", overflow: "hidden" }}>
+        {t}{sort[0] === k ? (sort[1] < 0 ? " ▼" : " ▲") : ""}
+        <span
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t + " sütun genişliği"}
+          onPointerDown={(e: ReactPointerEvent<HTMLSpanElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            colDrag.current = { i, x: e.clientX, w: colW[i] };
+            setDragCol(i);
+            document.body.style.userSelect = "none";
+            document.body.style.cursor = "col-resize";
+          }}
+          onPointerMove={(e: ReactPointerEvent<HTMLSpanElement>) => {
+            const drag = colDrag.current;
+            if (!drag) return;
+            const next = Math.max(HOLD_COLS[drag.i].min, Math.round(drag.w + (e.clientX - drag.x)));
+            setColW((cur) => (cur[drag.i] === next ? cur : cur.map((w, idx) => (idx === drag.i ? next : w))));
+          }}
+          onPointerUp={endColDrag}
+          onPointerCancel={endColDrag}
+          onClick={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            saveCols(colW.map((w, idx) => (idx === i ? HOLD_COLS[i].def : w)));
+          }}
+          onPointerEnter={() => setHoverCol(i)}
+          onPointerLeave={() => setHoverCol((cur) => (cur === i ? null : cur))}
+          style={{ position: "absolute", top: 0, right: 0, width: 10, height: "100%", cursor: "col-resize", touchAction: "none", zIndex: 2 }}
+        >
+          <span style={{ position: "absolute", top: 8, bottom: 8, left: 4, width: 2, borderRadius: 2, background: lit ? C.blue : "transparent" }} />
+        </span>
+      </th>
+    );
+  };
+  const td: CSSProperties = { padding: "9px 8px", textAlign: "right", borderBottom: `1px solid ${C.border}`, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden" };
 
   const perfBox = (title: string, p: { pl: number; pc: number; inflow: number }, badge?: ReactNode, extra?: ReactNode) => (
     <div style={card}>
@@ -631,7 +709,8 @@ export default function App() {
         <div style={card}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}><span style={{ fontSize: 17, fontWeight: 700 }}>P1 Yatırım</span><span style={pill(C.green, C.greenBg)}>{m.rows.length} pozisyon</span><span style={{ color: C.sub, fontSize: 13, ...fig }}>{usd(m.stocks)}</span></div>
           <div style={{ overflowX: "auto", marginTop: 10 }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table style={{ width: colW.reduce((s, w) => s + w, 0), tableLayout: "fixed", borderCollapse: "collapse" }}>
+              <colgroup>{colW.map((w, i) => <col key={HOLD_COLS[i].k} style={{ width: w }} />)}</colgroup>
               <thead><tr>{th("tk", "Hisse", true)}{th("dpp", "Gün kapanışı %")}{th("plp", "Toplam %")}{th("dpl", "Gün kapanışı K/Z $")}{th("pl", "Toplam K/Z $")}{th("lot", "Lot")}{th("avg", "Ort. Maliyet")}{th("px", "Bugünkü Fiyat")}{th("val", "Poz. Değeri")}</tr></thead>
               <tbody>
                 {sorted.map((r) => (
@@ -658,7 +737,10 @@ export default function App() {
               </tbody>
             </table>
           </div>
-          <div style={{ fontSize: 12, color: C.sub, marginTop: 8 }}>Nakit tek havuzdur, ceplere ayrılmaz.</div>
+          <div style={{ fontSize: 12, color: C.sub, marginTop: 8, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+            <span>Nakit tek havuzdur, ceplere ayrılmaz. Sütun kenarını sürükleyerek genişliği ayarlayın.</span>
+            {colsCustom && <button type="button" style={{ ...btn(C.sub, C.card2), padding: "4px 10px", fontSize: 12 }} onClick={() => saveCols(defaultCols())}>Sütunları sıfırla</button>}
+          </div>
         </div>
 
         <div style={card}>
