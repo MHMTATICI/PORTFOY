@@ -125,7 +125,7 @@ function tickersFromApp(src) {
   return [...found].sort();
 }
 
-// Open holdings are the PX0 keys, including PLTR. NBIS and CRDO are closed and are not quoted. Sold names stay in the trade history. The list is read from this checkout when a run starts.
+// Open holdings are the PX0 keys, including IBM, ANET, RKT and TOL. ALAB is closed and is not quoted. Sold names stay in the trade history. The list is read from this checkout when a run starts.
 
 function round(n) {
   return Math.round(n * 10000) / 10000;

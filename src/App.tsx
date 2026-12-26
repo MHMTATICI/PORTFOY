@@ -7,10 +7,10 @@ type Tx = { id: number; date: string; type: "AL" | "SAT" | "YATIRMA" | "CEKME" |
 
 const C = { bg: "#070b16", card: "#0e1527", card2: "#121b31", border: "#1f2a44", text: "#e6ebf5", sub: "#8a96b0", green: "#22c55e", red: "#ef4444", amber: "#f59e0b", blue: "#3b82f6", greenBg: "#0f2a1c", amberBg: "#2a210b", redBg: "#2a1111", blueBg: "#0f1d3a" };
 
-const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Nebius", SPCX: "SpaceX", BE: "Bloom Energy", META: "Meta", CBRS: "Cerebras", RKLB: "Rocket Lab", CRDO: "Credo", CLS: "Celestica", ARKK: "ARK Innovation", VGIT: "Vanguard Orta Vade Hazine", TLT: "iShares 20+ Yıl Hazine", BSV: "Vanguard Kısa Vade Tahvil", GLD: "SPDR Gold", FTGC: "First Trust Emtia", SPMO: "S&P 500 Momentum", QQQ: "Invesco QQQ", VOO: "Vanguard S&P 500", ALAB: "Astera Labs", AMZN: "Amazon", AVGO: "Broadcom", ETON: "Eton Pharmaceuticals", MSFT: "Microsoft", QCOM: "Qualcomm", SNDK: "SanDisk", TEM: "Tempus AI", WULF: "TeraWulf", WVE: "WAVE Life Sciences", AMD: "AMD", ANT: "Anthropic", MRVL: "Marvell", SPOT: "Spotify", STAA: "Staar Surgical", SEZL: "Sezzle", NVDL: "NVDL 2x NVIDIA", GOOG: "Alphabet", HOOD: "Robinhood", INTC: "Intel", IBIT: "iShares Bitcoin", SOLZ: "Solana ETF", ASMG: "2x Long ASML", PLTR: "Palantir" };
+const NAMES: Record<string, string> = { NVDA: "NVIDIA", MU: "Micron", NBIS: "Nebius", SPCX: "SpaceX", BE: "Bloom Energy", META: "Meta", CBRS: "Cerebras", RKLB: "Rocket Lab", CRDO: "Credo", CLS: "Celestica", ARKK: "ARK Innovation", VGIT: "Vanguard Orta Vade Hazine", TLT: "iShares 20+ Yıl Hazine", BSV: "Vanguard Kısa Vade Tahvil", GLD: "SPDR Gold", FTGC: "First Trust Emtia", SPMO: "S&P 500 Momentum", QQQ: "Invesco QQQ", VOO: "Vanguard S&P 500", ALAB: "Astera Labs", AMZN: "Amazon", AVGO: "Broadcom", ETON: "Eton Pharmaceuticals", MSFT: "Microsoft", QCOM: "Qualcomm", SNDK: "SanDisk", TEM: "Tempus AI", WULF: "TeraWulf", WVE: "WAVE Life Sciences", AMD: "AMD", ANT: "Anthropic", MRVL: "Marvell", SPOT: "Spotify", STAA: "Staar Surgical", SEZL: "Sezzle", NVDL: "NVDL 2x NVIDIA", GOOG: "Alphabet", HOOD: "Robinhood", INTC: "Intel", IBIT: "iShares Bitcoin", SOLZ: "Solana ETF", ASMG: "2x Long ASML", PLTR: "Palantir", IBM: "IBM", ANET: "Arista Networks", RKT: "Rocket Companies", TOL: "Toll Brothers" };
 
 // Platformda 28 Eki 08:32 TSİ görünen fiyat ve günlük %
-const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], ALAB: [215.32, 0], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0], ASMG: [24.5909, 0], PLTR: [206.396, 0] };
+const PX0: Record<string, [number, number]> = { ARKK: [84.78, 3.59], BSV: [76.78, 0.03], CBRS: [119.31, 10.10], CLS: [276.07, 11.93], FTGC: [30.44, -0.49], GLD: [372.28, 1.21], META: [620.19, -1.64], MU: [928.76, 2.77], NVDA: [217.94, 0.90], QQQ: [721.25, 1.27], RKLB: [58.31, 8.34], SPCX: [148.58, 1.14], SPMO: [142.58, 1.44], VGIT: [57.38, -0.02], VOO: [707.52, 0.58], BE: [218.50, 7.15], AMZN: [260.4, 0], AVGO: [324.55, 0], ETON: [57.04, 0], QCOM: [155.1071, 0], SNDK: [145.335, 0], TEM: [83.03, 0], WVE: [3.291, 0], AMD: [436.05, 0], ANT: [86.2287, 0], MRVL: [155.55, 0], SPOT: [616.5, 0], STAA: [26.905, 0], GOOG: [282.7, 0], HOOD: [68.095, 0], INTC: [54.34, 0], IBIT: [34.58, 0], ASMG: [24.5909, 0], PLTR: [206.396, 0], IBM: [286.05, 0], ANET: [236.05, 0], RKT: [15.831, 0], TOL: [131.775, 0] };
 type StageInfo = { stage: string; estimated?: boolean; weeks?: number };
 
 const RAW: [string, string, number, number][] = [
@@ -48,6 +48,7 @@ const RAW: [string, string, number, number][] = [
   ["2026-12-11","NVDA",7,128.56],
   ["2026-12-18","CBRS",4,143.875],["2026-12-18","NVDA",4,140.525],
   ["2026-12-22","PLTR",5,206.396],
+  ["2026-12-24","IBIT",20,28.225],["2026-12-24","HOOD",6,76.73],["2026-12-24","IBM",2,286.05],["2026-12-24","ANET",2,236.05],["2026-12-24","RKT",40,15.831],["2026-12-24","TOL",4,131.775],
 ];
 // date, ticker, qty, booked sale price (proceeds ÷ qty), ENBD realized P/L against average cost.
 // The 20 Nov SNDK 1→8 split is a corporate action in SPLITS, not a sale, and has no realized P/L.
@@ -64,6 +65,7 @@ const SELLS: [string, string, number, number, number][] = [
   ["2026-12-17","TLT",22,80.5264,-7.02],["2026-12-17","VOO",4,657.9825,-194.17],["2026-12-17","QQQ",2,663.565,-107.92],
   ["2026-12-18","SPCX",5,151.436,51.34],["2026-12-18","MU",2,801.335,60.12],
   ["2026-12-22","NBIS",24,93.3117,-1033.80],["2026-12-22","CRDO",10,93.282,-503.72],
+  ["2026-12-24","ANT",5,160.42,320.28],["2026-12-24","ALAB",3,209.4633,-17.57],["2026-12-24","NVDA",4,142.21,-125.52],
 ];
 // ratio: 1 share becomes N. Total cost is unchanged, so the average is divided by N.
 const SPLITS: [string, string, number][] = [["2026-11-20","SNDK",8]];
@@ -89,13 +91,15 @@ function initial(): Tx[] {
     { id: 18, date: "2026-12-21", type: "TEMETTU", ticker: "BSV", qty: 0, price: 0, amount: 1.18, pocket: "", note: "BSV temettü" },
     { id: 19, date: "2026-12-22", type: "TEMETTU", ticker: "FTGC", qty: 0, price: 0, amount: 150.41, pocket: "", note: "FTGC temettü" },
     { id: 20, date: "2026-12-22", type: "TEMETTU", ticker: "META", qty: 0, price: 0, amount: 0.73, pocket: "", note: "META temettü" },
+    { id: 21, date: "2026-12-23", type: "TEMETTU", ticker: "VOO", qty: 0, price: 0, amount: 5.73, pocket: "", note: "VOO temettü" },
+    { id: 22, date: "2026-12-23", type: "TEMETTU", ticker: "NVDA", qty: 0, price: 0, amount: 5.42, pocket: "", note: "NVDA temettü" },
   ];
   RAW.forEach((r, i) => t.push({ id: 100 + i, date: r[0], type: "AL", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım" }));
   SELLS.forEach((r, i) => t.push({ id: 500 + i, date: r[0], type: "SAT", ticker: r[1], qty: r[2], price: r[3], amount: r[2] * r[3], pocket: "P1 Yatırım", realized: r[4] }));
   SPLITS.forEach((r, i) => t.push({ id: 800 + i, date: r[0], type: "BOLME", ticker: r[1], qty: r[2], price: 0, amount: 0, pocket: "", note: "1→" + r[2] }));
   return t;
 }
-const KEY = "alanim-v11";
+const KEY = "alanim-v12";
 function load<T>(k: string, d: T): T { try { const s = window.localStorage.getItem(k); return s ? (JSON.parse(s) as T) : d; } catch { return d; } }
 function save(k: string, v: unknown) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch { /* yok */ } }
 
@@ -103,7 +107,7 @@ const usd = (n: number, d = 2) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleStr
 const sgn = (n: number, d = 2) => (n >= 0 ? "+" : "") + usd(n, d);
 const pct = (n: number) => (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
 const col = (n: number) => (n >= 0 ? C.green : C.red);
-const TODAY = "2026-12-23";
+const TODAY = "2026-12-26";
 const FEED_URL = "https://raw.githubusercontent.com/MHMTATICI/PORTFOY/data/prices.json";
 const MONTHS = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 type Feed = { updatedAt: string; marketState: string; quotes: Record<string, { price: number; prevClose: number }>; stages?: Record<string, StageInfo>; stagesUpdatedAt?: string };
